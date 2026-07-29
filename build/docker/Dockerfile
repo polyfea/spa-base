@@ -18,6 +18,10 @@ RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64  \
 # verify tests
 RUN CGO_ENABLED=0 go test ./...
 
+# add licences
+RUN go install github.com/google/go-licenses@latest
+RUN go-licenses save ./... --save_path="./licenses"
+
 FROM scratch
 
 LABEL org.opencontainers.image.authors="Polyfea Contributors"
@@ -46,6 +50,7 @@ COPY --from=builder /etc/passwd /etc/passwd
 USER spa
 
 COPY --from=builder /go/bin /spa
+COPY --from=builder /go/src/spa_base/licenses /spa/licenses
 
 # in your image add content to /spa/public to have something to serve
 # COPY ./public /spa/public
