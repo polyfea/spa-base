@@ -1,4 +1,7 @@
-FROM golang AS builder
+FROM --platform=$BUILDPLATFORM golang AS builder
+
+ARG TARGETOS
+ARG TARGETARCH
 
 RUN addgroup --system --gid 7105 spa 
 RUN adduser --system --uid 7105 --gid 7105 spa
@@ -9,8 +12,8 @@ RUN go mod download
 
 COPY . . 
 
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64  \
-    go build \ 
+RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH:-amd64} \
+    go build \
       -ldflags="-w -s" \
       -installsuffix 'static' \
       -o /go/bin/spa_d ./cmd/spa_d
@@ -41,8 +44,8 @@ ENV SPA_BASE_PORT=7105
 ENV OTEL_SERVICE_NAME=spa_base 
 
 # Logging settings - levels are : trace, debug, information, warning, error 
-ENV SCIDA_AGENT_LEVEL information
-ENV SCIDA_AGENT_LOGGING false
+ENV SCIDA_AGENT_LEVEL=information
+ENV SCIDA_AGENT_LOGGING=false
 
 # users
 COPY --from=builder /etc/passwd /etc/passwd
